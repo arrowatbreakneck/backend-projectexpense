@@ -1,9 +1,12 @@
 import authmiddleware from "../middleware/authmiddleware.js";
 import addingBudget from "../controllers/budgetcontroller.js";
 import displaybudget from "../controllers/displaybudgetscontroller.js";
+import budgetDelete from "../controllers/budgetdeletecontroller.js";
+import updatebudget from "../controllers/budgetupdatecontroller.js";
 import express from "express";
 const budgetRouter = express.Router();
 budgetRouter.post("/createNewbudget",authmiddleware,addingBudget);
 budgetRouter.get("/displaybudgets",authmiddleware,displaybudget);
-
+budgetRouter.delete("/deletebudget",authmiddleware,budgetDelete);
+budgetRouter.put("/updatebudget",authmiddleware,updatebudget);
 export default budgetRouter;
