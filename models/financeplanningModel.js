@@ -7,6 +7,6 @@ const financeplan = new mongoose.Schema({
    
 });
 
-const financePlaning = mongoose.model("financePlaning",financeplan);
+const financePlanning = mongoose.model("financePlaning",financeplan);
 
-export default financePlaning;
+export default financePlanning;

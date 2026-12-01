@@ -11,11 +11,11 @@ const budgetingSchema = new mongoose.Schema({
     required: true,
     
   },
-  period: {
-    type: String,
-    enum: ["Weekly", "Monthly", "Yearly"],
-    required: true
-  },
+ period: {
+  type: String,
+  enum: ["Weekly", "Monthly", "Annually"],
+  required: true,
+},
   UserId: {
     type: mongoose.Schema.Types.ObjectId,ref: "newUser",required: true
   }

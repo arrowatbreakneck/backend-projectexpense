@@ -1,9 +1,9 @@
-import financePlaning from "../models/financeplanningModel.js";
+import financePlanning from "../models/financeplanningModel.js";
 
 const planfin =async(req,res)=>{
    try{
  const{goal, requiredAmount,duration}= req.body;
-    const newGoal = new financePlaning({
+    const newGoal = new financePlanning({
         goal,requiredAmount,duration,
         UserId:req.user.id
     });
