@@ -1,4 +1,4 @@
-import financePlanning from "../models/financeplanningModel";
+import financePlanning from "../models/financeplanningModel.js";
 
 const goalDisplay =async(req,res)=>{
     try{

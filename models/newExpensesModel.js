@@ -1,9 +1,42 @@
 import mongoose from "mongoose";
+
 const newExpenseScheme = new mongoose.Schema({
-amount:{type:Number,require:true},
-date:{type:Date,default:Date.now},
-category:{type:String,require:true},
-UserId:{type:mongoose.Schema.Types.ObjectId,ref:"newUser",require:true}
+  amount: {
+    type: Number,
+    required: true,
+  },
+
+  date: {
+    type: Date,
+    default: Date.now,
+  },
+
+  category: {
+    type: String,
+    required: true,
+  },
+
+  UserId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "newUser",
+    required: true,
+  },
+
+  recurringExpenseId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "recurringExpense",
+  },
+
+  recurringDueDate: {
+    type: Date,
+  },
 });
-const expenses = mongoose.model("expenses",newExpenseScheme);
+
+newExpenseScheme.index(
+  { recurringExpenseId: 1, recurringDueDate: 1 },
+  { unique: true, sparse: true }
+);
+
+const expenses = mongoose.model("expenses", newExpenseScheme);
+
 export default expenses;
