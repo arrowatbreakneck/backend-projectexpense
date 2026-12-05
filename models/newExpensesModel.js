@@ -33,10 +33,18 @@ const newExpenseScheme = new mongoose.Schema({
 });
 
 newExpenseScheme.index(
-  { recurringExpenseId: 1, recurringDueDate: 1 },
-  { unique: true, sparse: true }
+  {
+    recurringExpenseId: 1,
+    recurringDueDate: 1,
+  },
+  {
+    unique: true,
+    partialFilterExpression: {
+      recurringExpenseId: { $exists: true },
+      recurringDueDate: { $exists: true },
+    },
+  }
 );
-
 const expenses = mongoose.model("expenses", newExpenseScheme);
 
 export default expenses;

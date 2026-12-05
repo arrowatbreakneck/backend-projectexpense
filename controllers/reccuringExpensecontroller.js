@@ -1,6 +1,12 @@
-import recurringExpense from "../models/recurringExpenseModel.js";
-import expenses from "../models/newExpensesModel.js";
 
+import reccuringExpense from "../models/reccuringModel.js";
+import expenses from "../models/newExpensesModel.js";
+import startRecurringExpenseCron from "../cron/recurringExpenseCron.js";
+
+
+// ==========================================
+// ADD RECURRING EMI
+// ==========================================
 
 const addRecc = async (req, res) => {
   try {
@@ -11,9 +17,10 @@ const addRecc = async (req, res) => {
       EmiIntrivals,
     } = req.body;
 
-   
+    // Validate required fields
     if (
       amount === undefined ||
+      amount === "" ||
       !numberofPayments ||
       !dateofEmi ||
       !EmiIntrivals
@@ -59,7 +66,8 @@ const addRecc = async (req, res) => {
       });
     }
 
-    const newRecurringExpense = new recurringExpense({
+    // Create recurring EMI
+    const newRecurringExpense = new reccuringExpense({
       amount: emiAmount,
       numberofPayments: payments,
       remainingPayments: payments,
@@ -70,12 +78,17 @@ const addRecc = async (req, res) => {
       active: true,
     });
 
+    // Save recurring EMI in MongoDB
     await newRecurringExpense.save();
+
+    // Start cron only after successful submission
+    startRecurringExpenseCron();
 
     return res.status(201).json({
       message: "Recurring EMI added successfully.",
       recurringExpense: newRecurringExpense,
     });
+
   } catch (error) {
     console.log("Error adding recurring EMI:", error);
 
@@ -87,6 +100,9 @@ const addRecc = async (req, res) => {
 };
 
 
+// ==========================================
+// CALCULATE NEXT EMI DATE
+// ==========================================
 
 const addInterval = (date, interval) => {
   const nextDate = new Date(date);
@@ -111,8 +127,6 @@ const addInterval = (date, interval) => {
     monthsToAdd = 12;
   }
 
-  // Preserve the day where possible.
-  // For example, January 31 -> February 28/29.
   const originalDay = nextDate.getDate();
 
   nextDate.setDate(1);
@@ -130,20 +144,25 @@ const addInterval = (date, interval) => {
 };
 
 
+// ==========================================
+// PROCESS RECURRING EMI EXPENSES
+// ==========================================
 
 const processRecurringExpenses = async () => {
   try {
     const now = new Date();
 
-    const dueRecurringExpenses = await recurringExpense.find({
+    // Find all due recurring EMI schedules
+    const dueRecurringExpenses = await reccuringExpense.find({
       active: true,
       remainingPayments: { $gt: 0 },
       nextDueDate: { $lte: now },
     });
 
     for (const item of dueRecurringExpenses) {
-      // Reload the schedule before processing each payment.
-      let current = await recurringExpense.findById(item._id);
+
+      // Reload latest recurring schedule
+      let current = await reccuringExpense.findById(item._id);
 
       while (
         current &&
@@ -151,10 +170,11 @@ const processRecurringExpenses = async () => {
         current.remainingPayments > 0 &&
         current.nextDueDate <= now
       ) {
+
         const dueDate = new Date(current.nextDueDate);
 
+        // Create expense for the due EMI
         try {
-          // Create the corresponding expense.
           await expenses.create({
             amount: current.amount,
             date: dueDate,
@@ -163,42 +183,60 @@ const processRecurringExpenses = async () => {
             recurringExpenseId: current._id,
             recurringDueDate: dueDate,
           });
+
+          console.log(
+            `EMI expense added successfully: ₹${current.amount}`
+          );
+
         } catch (error) {
-          // If this payment was already created, don't create it again.
-          if (error.code !== 11000) {
+
+          // Ignore duplicate EMI expense
+          if (error.code === 11000) {
+            console.log("Duplicate EMI detected. Skipping expense.");
+          } else {
+            // Do not update payment count if expense creation failed
             throw error;
           }
         }
 
+        // Check whether this is the final payment
         const isLastPayment = current.remainingPayments === 1;
 
+        // Calculate next EMI date
         const nextDate = isLastPayment
           ? dueDate
           : addInterval(dueDate, current.EmiIntrivals);
 
-        
-        const updated = await recurringExpense.updateOne(
+        // Update recurring EMI schedule
+        const updated = await reccuringExpense.updateOne(
           {
             _id: current._id,
             nextDueDate: dueDate,
             remainingPayments: { $gt: 0 },
+            active: true,
           },
           {
-            $inc: { remainingPayments: -1 },
+            $inc: {
+              remainingPayments: -1,
+            },
             $set: {
               nextDueDate: nextDate,
-              ...(isLastPayment ? { active: false } : {}),
+              ...(isLastPayment
+                ? { active: false }
+                : {}),
             },
           }
         );
 
+        // If another cron execution updated this schedule,
+        // reload the latest data
         if (updated.modifiedCount === 0) {
-          // Another cron execution may have updated this schedule.
-          current = await recurringExpense.findById(item._id);
+          current = await reccuringExpense.findById(item._id);
           continue;
         }
 
-        current = await recurringExpense.findById(item._id);
+        // Reload updated schedule
+        current = await reccuringExpense.findById(item._id);
       }
     }
 
@@ -207,9 +245,17 @@ const processRecurringExpenses = async () => {
         `Processed recurring EMI schedules: ${dueRecurringExpenses.length}`
       );
     }
+
   } catch (error) {
-    console.log("Error processing recurring EMI expenses:", error);
+    console.log(
+      "Error processing recurring EMI expenses:",
+      error
+    );
   }
 };
 
-export  { addRecc, processRecurringExpenses };
+
+export {
+  addRecc,
+  processRecurringExpenses,
+};
