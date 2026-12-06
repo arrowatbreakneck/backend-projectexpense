@@ -66,17 +66,20 @@ const addRecc = async (req, res) => {
       });
     }
 
-    // Create recurring EMI
-    const newRecurringExpense = new reccuringExpense({
-      amount: emiAmount,
-      numberofPayments: payments,
-      remainingPayments: payments,
-      dateofEmi: firstEmiDate,
-      nextDueDate: firstEmiDate,
-      EmiIntrivals,
-      UserId: req.user.id,
-      active: true,
-    });
+    
+const firstDueDate = addInterval(firstEmiDate, EmiIntrivals);
+
+
+const newRecurringExpense = new reccuringExpense({
+  amount: emiAmount,
+  numberofPayments: payments,
+  remainingPayments: payments,
+  dateofEmi: firstEmiDate,
+  nextDueDate: firstDueDate,
+  EmiIntrivals,
+  UserId: req.user.id,
+  active: true,
+});
 
     // Save recurring EMI in MongoDB
     await newRecurringExpense.save();
@@ -100,11 +103,9 @@ const addRecc = async (req, res) => {
 };
 
 
-// ==========================================
-// CALCULATE NEXT EMI DATE
-// ==========================================
 
-const addInterval = (date, interval) => {
+
+function addInterval(date, interval){
   const nextDate = new Date(date);
 
   if (interval === "daily") {
@@ -161,7 +162,7 @@ const processRecurringExpenses = async () => {
 
     for (const item of dueRecurringExpenses) {
 
-      // Reload latest recurring schedule
+     
       let current = await reccuringExpense.findById(item._id);
 
       while (
