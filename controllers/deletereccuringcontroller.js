@@ -1,4 +1,4 @@
-import reccuringExpense from "../models/reccuringModel";
+import reccuringExpense from "../models/reccuringModel.js";
 
  const deleteReccuring = async (req, res) => {
   try {

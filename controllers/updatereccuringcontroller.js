@@ -1,5 +1,5 @@
 
-import recurringExpense from "../models/recurringExpenseModel.js";
+import reccuringExpense from "../models/reccuringModel.js";
 
 
  const editReccurings = async (req, res) => {
@@ -55,7 +55,7 @@ import recurringExpense from "../models/recurringExpenseModel.js";
     }
 
    
-    const updatedRecc = await recurringExpense.findOneAndUpdate(
+    const updatedRecc = await reccuringExpense.findOneAndUpdate(
       {
         _id,
         UserId: req.user.id,
