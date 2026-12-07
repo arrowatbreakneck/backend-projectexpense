@@ -4,14 +4,14 @@ const updatebudget = async (req, res) => {
   try {
     const { budgetId, amount, period } = req.body;
 
-    // Check required fields
+    
     if (!budgetId || amount === undefined || !period) {
       return res.status(400).json({
         message: "Budget ID, amount and period are required.",
       });
     }
 
-    // Update the budget
+    
     const updatedBudget = await budgets.findByIdAndUpdate(
       budgetId,
       {
