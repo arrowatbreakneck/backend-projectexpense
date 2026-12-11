@@ -22,7 +22,7 @@ const app = express();
 
  
  app.use(cors({
-  origin: "   http://localhost:5175"  
+  origin: "    http://localhost:5174"  
 }));
 
 app.use("/api/auth",authRoutes);
