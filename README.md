@@ -129,14 +129,6 @@ This module handles recurring payment information and automatically generates co
 - Automatically create normal expense records when EMI payments become due.
 - Maintain recurring payment information in MongoDB.
 
-**Automation Workflow:**
-
-1. The user submits recurring EMI details through the frontend.
-2. The backend validates the submitted information.
-3. The recurring EMI record is stored in MongoDB.
-4. A scheduled cron job checks recurring payment schedules.
-5. When an EMI becomes due, the backend generates the corresponding expense entry.
-6. The recurring payment process continues according to the configured schedule and remaining payments.
 
 ### 🔍 7. Email Validation
 
@@ -267,7 +259,6 @@ https://backend-projectexpense.onrender.com
 
 This deployment setup separates frontend hosting from backend processing and database operations.
 
-*Note: The root backend URL is the server's base address; individual API endpoints are accessed by appending their respective routes.*
 
 ---
 
