@@ -22,7 +22,7 @@ const app = express();
 
  
  app.use(cors({
-  origin: "    http://finansioapp.netlify.app"  
+  origin: "http://finansioapp.netlify.app"  
 }));
 
 app.use("/api/auth",authRoutes);
