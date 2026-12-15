@@ -43,8 +43,57 @@ const signup = async (req, res) => {
     });
   }
 };
+export const signOut = async (req, res) => {
+  try {
+    const { password } = req.body;
 
+    
+    const userId = req.user.id;
 
+    if (!password) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter your password."
+      });
+    }
+
+    
+    const user = await newUser.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found."
+      });
+    }
+
+    
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        success: false,
+        message: "Incorrect password. Please try again."
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Signed out successfully."
+    });
+
+  } catch (error) {
+    console.error("Signout error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error."
+    });
+  }
+};
 
 export const checkEmail = async (req, res) => {
   try {
