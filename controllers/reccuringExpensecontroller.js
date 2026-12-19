@@ -145,9 +145,6 @@ function addInterval(date, interval){
 };
 
 
-// ==========================================
-// PROCESS RECURRING EMI EXPENSES
-// ==========================================
 
 const processRecurringExpenses = async () => {
   try {
@@ -174,7 +171,7 @@ const processRecurringExpenses = async () => {
 
         const dueDate = new Date(current.nextDueDate);
 
-        // Create expense for the due EMI
+        
         try {
           await expenses.create({
             amount: current.amount,
@@ -191,11 +188,11 @@ const processRecurringExpenses = async () => {
 
         } catch (error) {
 
-          // Ignore duplicate EMI expense
+          
           if (error.code === 11000) {
             console.log("Duplicate EMI detected. Skipping expense.");
           } else {
-            // Do not update payment count if expense creation failed
+           
             throw error;
           }
         }
@@ -229,14 +226,13 @@ const processRecurringExpenses = async () => {
           }
         );
 
-        // If another cron execution updated this schedule,
-        // reload the latest data
+        
         if (updated.modifiedCount === 0) {
           current = await reccuringExpense.findById(item._id);
           continue;
         }
 
-        // Reload updated schedule
+        
         current = await reccuringExpense.findById(item._id);
       }
     }
