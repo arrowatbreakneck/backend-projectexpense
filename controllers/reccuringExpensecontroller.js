@@ -81,10 +81,10 @@ const newRecurringExpense = new reccuringExpense({
   active: true,
 });
 
-    // Save recurring EMI in MongoDB
+    
     await newRecurringExpense.save();
 
-    // Start cron only after successful submission
+    
     startRecurringExpenseCron();
 
     return res.status(201).json({
@@ -134,10 +134,7 @@ function addInterval(date, interval){
   nextDate.setMonth(nextDate.getMonth() + monthsToAdd);
 
   const lastDayOfMonth = new Date(
-    nextDate.getFullYear(),
-    nextDate.getMonth() + 1,
-    0
-  ).getDate();
+    nextDate.getFullYear(),nextDate.getMonth() + 1,0).getDate();
 
   nextDate.setDate(Math.min(originalDay, lastDayOfMonth));
 
